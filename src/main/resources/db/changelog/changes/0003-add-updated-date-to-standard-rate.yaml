@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0003-add-updated-date-to-standard-rate
+      author: shubham_b
+      changes:
+        - addColumn:
+            tableName: standard_rate
+            columns:
+              - column:
+                  name: updated_date
+                  type: DATETIME

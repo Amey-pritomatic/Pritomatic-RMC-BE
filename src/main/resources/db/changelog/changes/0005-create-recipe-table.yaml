@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0005-create-recipe-table
+      author: shubham_b
+      changes:
+        - createTable:
+            tableName: recipe
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: grade
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cement
+                  type: FLOAT
+              - column:
+                  name: flyash
+                  type: FLOAT
+              - column:
+                  name: crush_sand
+                  type: FLOAT
+              - column:
+                  name: twenty_mm
+                  type: FLOAT
+              - column:
+                  name: ten_mm
+                  type: FLOAT
+              - column:
+                  name: water
+                  type: FLOAT
+              - column:
+                  name: admixture
+                  type: FLOAT
+              - column:
+                  name: mid_pc_admx
+                  type: FLOAT
+              - column:
+                  name: admx_high_pc
+                  type: FLOAT
+              - column:
+                  name: basic_rate
+                  type: FLOAT
+              - column:
+                  name: gross_rate
+                  type: FLOAT

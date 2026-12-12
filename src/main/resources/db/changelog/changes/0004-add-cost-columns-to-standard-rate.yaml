@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0004-add-cost-columns-to-standard-rate
+      author: shubham_b
+      changes:
+        - addColumn:
+            tableName: standard_rate
+            columns:
+              - column:
+                  name: production_cost
+                  type: FLOAT
+              - column:
+                  name: profit_cost
+                  type: FLOAT
+              - column:
+                  name: transportation_cost
+                  type: FLOAT
+              - column:
+                  name: pumping_cost
+                  type: FLOAT
