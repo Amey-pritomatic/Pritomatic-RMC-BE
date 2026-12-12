@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.company.pritomatic.rmc.dto.LoginResponse;
 import com.company.pritomatic.rmc.entity.Users;
 import com.company.pritomatic.rmc.repository.UsersRepository;
 
@@ -134,5 +135,87 @@ public class UsersService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "User not found with username: " + username));
+    }
+
+    // Login - checks username or email, and password
+    public LoginResponse login(String usernameOrEmail, String password) {
+
+        Users user = usersRepository.findByUsernameOrEmail(usernameOrEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid username/email or password"));
+
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid username/email or password");
+        }
+
+        return LoginResponse.builder()
+                .uid(user.getUid())
+                .fname(user.getFname())
+                .lname(user.getLname())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .build();
+    }
+
+    // Change Password - verifies old password before setting the new one
+    @Transactional
+    public void changePassword(
+            String usernameOrEmail, String oldPassword, String newPassword) {
+
+        Users user = usersRepository.findByUsernameOrEmail(usernameOrEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid username/email or password"));
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid username/email or password");
+        }
+
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New password must not be empty");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+
+        usersRepository.save(user);
+    }
+
+    // Forgot Password - uses the given password if provided, otherwise
+    // generates a random one and emails it to the user
+    @Transactional
+    public boolean forgotPassword(String usernameOrEmail, String newPassword) {
+
+        Users user = usersRepository.findByUsernameOrEmail(usernameOrEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with username/email: " + usernameOrEmail));
+
+        boolean generated = newPassword == null || newPassword.isBlank();
+
+        String passwordToSet = generated
+                ? generateRandomPassword(20)
+                : newPassword;
+
+        user.setPassword(passwordEncoder.encode(passwordToSet));
+
+        usersRepository.save(user);
+
+        if (generated) {
+            emailService.sendPasswordResetEmail(
+                    user.getEmail(),
+                    user.getUsername(),
+                    passwordToSet
+            );
+        }
+
+        return generated;
     }
 }

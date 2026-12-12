@@ -33,6 +33,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/users/login", "/users/forgot-password").permitAll()
                         .anyRequest().authenticated()
                 )
                 .httpBasic(basic -> {});

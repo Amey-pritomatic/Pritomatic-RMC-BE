@@ -30,7 +30,7 @@ public class RecipeService {
 
         recipe.setId(null);
 
-        calculateRecipeRates(recipe);
+        calculateRecipeRates(recipe, 1);
 
         return recipeRepository.save(recipe);
     }
@@ -53,13 +53,33 @@ public class RecipeService {
         existing.setMidPcAdmx(recipe.getMidPcAdmx());
         existing.setAdmxHighPc(recipe.getAdmxHighPc());
 
-        calculateRecipeRates(existing);
+        calculateRecipeRates(existing, 1);
 
         return recipeRepository.save(existing);
     }
 
+    // Calculate Gross Rate for a given recipe without persisting it
+    public double calculateGrossRate(Recipe recipe) {
+        calculateRecipeRates(recipe, 1);
+        return recipe.getGrossRate();
+    }
+
+    // Calculate Gross Rate for a given recipe and pump status without persisting it.
+    // Pumping adds the pumping cost, dumping deducts it.
+    public double calculateGrossRate(Recipe recipe, String pumpStatus) {
+        calculateRecipeRates(recipe, pumpingCostSign(pumpStatus));
+        return recipe.getGrossRate();
+    }
+
+    private double pumpingCostSign(String pumpStatus) {
+        if (pumpStatus != null && pumpStatus.trim().equalsIgnoreCase("dumping")) {
+            return -1;
+        }
+        return 1;
+    }
+
     // Calculate Basic Rate and Gross Rate
-    private void calculateRecipeRates(Recipe recipe) {
+    private void calculateRecipeRates(Recipe recipe, double pumpingCostSign) {
 
         StandardRate rate = standardRateRepository
                 .findTopByOrderByUpdatedDateDesc();
@@ -85,7 +105,7 @@ public class RecipeService {
                         + nz(rate.getProductionCost())
                         + nz(rate.getProfitCost())
                         + nz(rate.getTransportationCost())
-                        + nz(rate.getPumpingCost());
+                        + pumpingCostSign * nz(rate.getPumpingCost());
 
         double grossRate = basicRate * GST_MULTIPLIER;
 

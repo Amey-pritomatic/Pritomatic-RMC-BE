@@ -6,6 +6,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.company.pritomatic.rmc.dto.ChangePasswordRequest;
+import com.company.pritomatic.rmc.dto.ForgotPasswordRequest;
+import com.company.pritomatic.rmc.dto.LoginRequest;
+import com.company.pritomatic.rmc.dto.LoginResponse;
 import com.company.pritomatic.rmc.entity.Users;
 import com.company.pritomatic.rmc.service.UsersService;
 
@@ -85,5 +89,46 @@ public class UsersController {
         String role = usersService.getRoleByUsername(username);
 
         return ResponseEntity.ok(role);
+    }
+
+    // Login - checks username or email, and password
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
+
+        LoginResponse loginResponse = usersService.login(
+                loginRequest.getUsernameOrEmail(),
+                loginRequest.getPassword());
+
+        return ResponseEntity.ok(loginResponse);
+    }
+
+    // Change Password - verifies old password before setting the new one
+    @PostMapping("/change-password")
+    public ResponseEntity<String> changePassword(
+            @RequestBody ChangePasswordRequest changePasswordRequest) {
+
+        usersService.changePassword(
+                changePasswordRequest.getUsernameOrEmail(),
+                changePasswordRequest.getOldPassword(),
+                changePasswordRequest.getNewPassword());
+
+        return ResponseEntity.ok("Password changed successfully");
+    }
+
+    // Forgot Password - uses the given password if provided, otherwise
+    // generates a random one and emails it to the user
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+            @RequestBody ForgotPasswordRequest forgotPasswordRequest) {
+
+        boolean generated = usersService.forgotPassword(
+                forgotPasswordRequest.getUsernameOrEmail(),
+                forgotPasswordRequest.getNewPassword());
+
+        String message = generated
+                ? "A new password has been sent to the registered email"
+                : "Password has been reset successfully";
+
+        return ResponseEntity.ok(message);
     }
 }

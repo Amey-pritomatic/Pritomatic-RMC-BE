@@ -67,4 +67,48 @@ public class EmailService {
             );
         }
     }
+
+    public void sendPasswordResetEmail(
+            String recipientEmail,
+            String username,
+            String newPassword) {
+
+        log.info("Starting password reset email delivery. Recipient: {}, Username: {}",
+                recipientEmail, username);
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(fromEmail);
+        message.setTo(recipientEmail);
+        message.setSubject("Pritomatic RMC - Password Reset");
+
+        message.setText(
+                "Hello,\n\n" +
+                        "Your Pritomatic RMC account password has been reset.\n\n" +
+                        "Username: " + username + "\n" +
+                        "New Password: " + newPassword + "\n\n" +
+                        "Please login and change your password immediately.\n\n" +
+                        "If you did not request this, please contact support right away.\n\n" +
+                        "Regards,\n" +
+                        senderName + " Team"
+        );
+
+        try {
+            log.info("Sending password reset email through Brevo SMTP. From: {}", fromEmail);
+
+            mailSender.send(message);
+
+            log.info("Password reset email submitted successfully to SMTP server. Recipient: {}",
+                    recipientEmail);
+
+        } catch (MailException ex) {
+
+            log.error("Failed to send password reset email to {}. Error: {}",
+                    recipientEmail, ex.getMessage(), ex);
+
+            throw new IllegalStateException(
+                    "Unable to send password reset email.", ex
+            );
+        }
+    }
 }
