@@ -10,6 +10,7 @@ import com.company.pritomatic.rmc.dto.ChangePasswordRequest;
 import com.company.pritomatic.rmc.dto.ForgotPasswordRequest;
 import com.company.pritomatic.rmc.dto.LoginRequest;
 import com.company.pritomatic.rmc.dto.LoginResponse;
+import com.company.pritomatic.rmc.dto.UpdateProfileRequest;
 import com.company.pritomatic.rmc.entity.Users;
 import com.company.pritomatic.rmc.service.UsersService;
 
@@ -59,6 +60,18 @@ public class UsersController {
             @RequestBody Users user) {
 
         Users updatedUser = usersService.updateUser(id, user);
+
+        return ResponseEntity.ok(updatedUser);
+    }
+
+
+    // Update Profile - fname, lname, phone, email and password
+    @PutMapping("/{id}/profile")
+    public ResponseEntity<Users> updateProfile(
+            @PathVariable Long id,
+            @RequestBody UpdateProfileRequest profileRequest) {
+
+        Users updatedUser = usersService.updateProfile(id, profileRequest);
 
         return ResponseEntity.ok(updatedUser);
     }

@@ -21,4 +21,6 @@ public interface UsersRepository extends JpaRepository<Users, Long> {
 
     @Query("SELECT u FROM Users u WHERE u.username = :identifier OR u.email = :identifier")
     Optional<Users> findByUsernameOrEmail(@Param("identifier") String identifier);
+
+    boolean existsByEmailAndUidNot(String email, Long uid);
 }

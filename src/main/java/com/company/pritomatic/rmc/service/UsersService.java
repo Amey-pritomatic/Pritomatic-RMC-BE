@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.company.pritomatic.rmc.dto.LoginResponse;
+import com.company.pritomatic.rmc.dto.UpdateProfileRequest;
 import com.company.pritomatic.rmc.entity.Users;
 import com.company.pritomatic.rmc.repository.UsersRepository;
 
@@ -110,6 +111,43 @@ public class UsersService {
             existingUser.setPassword(
                     passwordEncoder.encode(updatedUser.getPassword())
             );
+        }
+
+        return usersRepository.save(existingUser);
+    }
+
+    // Update Profile - fname, lname, phone, email and password (only fields
+    // present in the request are changed)
+    @Transactional
+    public Users updateProfile(Long id, UpdateProfileRequest profileRequest) {
+
+        Users existingUser = getUserById(id);
+
+        if (profileRequest.getFname() != null && !profileRequest.getFname().isBlank()) {
+            existingUser.setFname(profileRequest.getFname());
+        }
+
+        if (profileRequest.getLname() != null && !profileRequest.getLname().isBlank()) {
+            existingUser.setLname(profileRequest.getLname());
+        }
+
+        if (profileRequest.getPhone() != null && !profileRequest.getPhone().isBlank()) {
+            existingUser.setMobileNumber(profileRequest.getPhone());
+        }
+
+        if (profileRequest.getEmail() != null && !profileRequest.getEmail().isBlank()) {
+
+            if (usersRepository.existsByEmailAndUidNot(profileRequest.getEmail(), id)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Email already in use: " + profileRequest.getEmail());
+            }
+
+            existingUser.setEmail(profileRequest.getEmail());
+        }
+
+        if (profileRequest.getPassword() != null && !profileRequest.getPassword().isBlank()) {
+            existingUser.setPassword(passwordEncoder.encode(profileRequest.getPassword()));
         }
 
         return usersRepository.save(existingUser);
